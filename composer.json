@@ -53,6 +53,7 @@
     },
     "require": {
         "xpressengine/xpressengine": "^3.0.2",
-        "xpressengine-plugin/ckeditor": "*"
+        "xpressengine-plugin/ckeditor": "*",
+        "xpressengine-plugin/comment": "*"
     }
 }
