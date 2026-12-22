@@ -102,8 +102,8 @@ class PageComment extends Model implements CommentUsable
         $config = $handler->getPageConfig($this->page_instance_id);
 
         $dataModes = $data[self::MODE_PC];
-        if ($mode == self::MODE_MOBILE && $config->get('mobile') === true) {
-            $dataModes = $data[$mode];
+        if ($mode === self::MODE_MOBILE && $config->get('mobile') === true && !empty($data[self::MODE_MOBILE])) {
+            $dataModes = $data[self::MODE_MOBILE];
         }
 
         if (isset($dataModes[$locale]) === true) {

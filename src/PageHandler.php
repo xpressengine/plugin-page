@@ -230,6 +230,7 @@ class PageHandler
             if (isset($inputs['mobile']) && $inputs['mobile'] == 'true') {
                 $mobileDocUid = $this->createPageDocument($pageId, $pageTitle, $siteLocale);
                 $this->createPageCommentTarget($targetId, $pageId, $mobileDocUid, PageComment::MODE_MOBILE, $siteLocale);
+                $uids['mobileUids'][$siteLocale] = $mobileDocUid;
             }
 
             $this->addPageConfig(
