@@ -6,7 +6,7 @@
         "XE page",
         "Xpressengine3 page"
     ],
-    "version": "1.0.6",
+    "version": "1.0.7",
     "authors": [
         {
             "name": "XE Developers",
@@ -27,8 +27,7 @@
                     "name": "Simple Page",
                     "description": "basic Page",
                     "screenshot": [
-                        "/plugins/page/assets/img/screenshots/page1.png",
-                        "/plugins/page/assets/img/screenshots/page2.png"
+                        "/plugins/page/assets/img/screenshots/page.png"
                     ]
                 },
                 "module/page@page/skin/page@default": {
