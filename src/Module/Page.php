@@ -19,6 +19,8 @@ namespace Xpressengine\Plugins\Page\Module;
 use XeConfig;
 use XeEditor;
 use Xpressengine\Plugins\Page\PageHandler;
+use Xpressengine\Plugins\Page\Models\PageComment;
+use Xpressengine\Plugins\Page\Models\PageModel;
 use View;
 use Xpressengine\Menu\AbstractModule;
 use Route;
@@ -192,17 +194,21 @@ class Page extends AbstractModule
      */
     public function getTypeItem($id)
     {
-        $request = app('request');
-
-        $doc = app('xe.document')->get($id);
-        $pageId = $doc->instanceId;
-        $config = $this->getPageHandler()->getPageConfig($pageId);
-
-        $mode = 'pc';
-        if ($config->get('mobile') && $request->isMobile()) {
-            $mode = 'mobile';
+        if (!is_string($id) || $id === '') {
+            return null;
         }
 
-        return $this->getPageHandler()->getPageModel($pageId, $mode, \XeLang::getLocale());
+        // Current comments reference the page target; older ones reference a document.
+        $target = PageComment::find($id);
+        if (!$target) {
+            $document = PageModel::find($id);
+            if (!$document) {
+                return null;
+            }
+            $target = $this->getPageHandler()->getPageCommentTarget($document->instance_id);
+        }
+
+        $mode = app('request')->isMobile() ? PageComment::MODE_MOBILE : PageComment::MODE_PC;
+        return $target ? $target->getPageModel($mode, \XeLang::getLocale()) : null;
     }
 }

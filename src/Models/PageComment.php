@@ -42,6 +42,7 @@ class PageComment extends Model implements CommentUsable
     protected $fillable = ['page_target_id', 'page_instance_id', 'data', 'author_id'];
 
     public $primaryKey = 'page_target_id';
+    protected $keyType = 'string';
 
     public $incrementing = false;
 
@@ -72,7 +73,8 @@ class PageComment extends Model implements CommentUsable
      */
     public function getAuthor()
     {
-        return $this->getPageModel()->getAuthor();
+        $page = $this->getPageModel();
+        return ($page ? $page->getAuthor() : null) ?? new \Xpressengine\User\Models\UnknownUser();
     }
 
     /**
@@ -83,7 +85,8 @@ class PageComment extends Model implements CommentUsable
      */
     public function getLink(InstanceRoute $route)
     {
-        return $this->getPageModel()->getLink($route);
+        $page = $this->getPageModel();
+        return $page && $route->instance_id === $this->page_instance_id ? $page->getLink($route) : '';
     }
 
     /**
@@ -101,19 +104,23 @@ class PageComment extends Model implements CommentUsable
         $handler = app('xe.page.handler');
         $config = $handler->getPageConfig($this->page_instance_id);
 
-        $dataModes = $data[self::MODE_PC];
+        if (!$config || !is_array($data)) {
+            return null;
+        }
+
+        $documents = $data[self::MODE_PC] ?? [];
         if ($mode === self::MODE_MOBILE && $config->get('mobile') === true && !empty($data[self::MODE_MOBILE])) {
-            $dataModes = $data[self::MODE_MOBILE];
+            $documents = $data[self::MODE_MOBILE];
+        }
+        if (!is_array($documents) || !$documents) {
+            return null;
         }
 
-        if (isset($dataModes[$locale]) === true) {
-            $documentId = $dataModes[$locale];
-        } else {
-            $documentId = array_shift($dataModes);
+        $documentId = $documents[$locale] ?? reset($documents);
+        if (!is_string($documentId) || $documentId === '') {
+            return null;
         }
 
-        $pageModel = PageModel::where('id', $documentId)->first();
-
-        return $pageModel;
+        return PageModel::where('instance_id', $this->page_instance_id)->where('id', $documentId)->first();
     }
 }

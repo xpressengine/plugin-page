@@ -170,7 +170,7 @@ class PageManageController extends Controller
         /** @var \Xpressengine\Editor\AbstractEditor $editor */
         $editor = XeEditor::get($pageId);
         // file 처리
-        XeStorage::sync($documentId, array_get($inputs, $editor->getFileInputName(), []));
+        XeStorage::syncEditor($documentId, $pageId, array_get($inputs, $editor->getFileInputName(), []));
         // tag 처리
         XeTag::set($documentId, array_get($inputs, $editor->getTagInputName(), []), $pageId);
 

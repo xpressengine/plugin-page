@@ -65,6 +65,7 @@ class PageUserController extends Controller
     {
         $pageId = $this->pageId;
         $config = $pageHandler->getPageConfig($pageId);
+        abort_if($config === null, 404);
         $mode = 'pc';
         if ($config->get('mobile') && $request->isMobile()) {
             $mode = 'mobile';
@@ -81,6 +82,7 @@ class PageUserController extends Controller
             }
         }
 
+        abort_if($page === null, 404);
         $pageCommentTarget = $pageHandler->getPageCommentTarget($pageId);
 
         return XePresenter::make('show', [
