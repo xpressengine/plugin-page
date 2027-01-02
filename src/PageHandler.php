@@ -17,6 +17,7 @@
 namespace Xpressengine\Plugins\Page;
 
 use XeDB;
+use XeSite;
 use Xpressengine\Config\ConfigEntity;
 use Xpressengine\Config\ConfigManager;
 use Xpressengine\Document\DocumentHandler;
@@ -404,20 +405,43 @@ class PageHandler
      */
     public function dropPage($pageId)
     {
-        XeDB::beginTransaction();
-
-        try {
+        XeDB::transaction(function () use ($pageId) {
             $documentConfig = $this->document->getConfigHandler()->get($pageId);
-            $instanceManager = $this->document->getInstanceManager();
-            $instanceManager->remove($documentConfig);
+            $pageConfig = $this->getPageConfig($pageId);
+            if (!$documentConfig && !$pageConfig) {
+                return;
+            }
+            if (!$documentConfig || !$pageConfig) {
+                throw new \RuntimeException('Page configuration is incomplete.');
+            }
+
+            $site = XeSite::getCurrentSiteKey();
+            $target = PageComment::where('page_instance_id', $pageId)
+                ->orderBy('page_target_id')->lockForUpdate()->get();
+            if ($target->count() > 1) {
+                throw new \RuntimeException('Page has multiple comment targets.');
+            }
+
+            // Lock both the stable Page target and the older per-document owners before cleaning aliases.
+            $documents = PageModel::where('instance_id', $pageId)->orderBy('id')->lockForUpdate()->get();
+            foreach ($documents as $document) {
+                if ($document->type !== PageModule::getId()
+                    || ($document->site_key !== $site && !($document->site_key === null && $site === 'default'))) {
+                    throw new \RuntimeException('Page document ownership changed.');
+                }
+            }
+
+            foreach ($target->concat($documents) as $owner) {
+                $this->comment->purgeTarget($owner);
+            }
+            if (($commentInstance = $this->comment->getInstanceId($pageId)) !== null) {
+                $this->comment->drop($commentInstance);
+            }
+
+            $this->document->getInstanceManager()->remove($documentConfig);
             $this->removePageConfig($pageId);
             $this->removePageCommentTarget($pageId);
-        } catch (\Exception $e) {
-            XeDB::rollback();
-            throw $e;
-        }
-
-        XeDB::commit();
+        });
     }
 
     /**
