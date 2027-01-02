@@ -191,11 +191,9 @@ class PageHandler
      */
     public function getPageModel($pageId, $mode = PageComment::MODE_PC, $locale = 'ko')
     {
-        $pageCommentTarget = PageComment::where('page_instance_id', $pageId)->first();
+        $pageCommentTarget = $this->getPageCommentTarget($pageId);
 
-        $pageModel = $pageCommentTarget->getPageModel($mode, $locale);
-
-        return $pageModel;
+        return $pageCommentTarget ? $pageCommentTarget->getPageModel($mode, $locale) : null;
     }
 
     /**
