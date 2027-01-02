@@ -6,7 +6,7 @@
         "XE page",
         "Xpressengine3 page"
     ],
-    "version": "1.0.7",
+    "version": "1.0.9",
     "authors": [
         {
             "name": "XE Developers",
@@ -51,7 +51,7 @@
         }
     },
     "require": {
-        "xpressengine/xpressengine": "^3.2.0",
+        "xpressengine/xpressengine": "~3.2.7",
         "xpressengine-plugin/ckeditor": "*",
         "xpressengine-plugin/comment": "*"
     }
